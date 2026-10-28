@@ -1,9 +1,8 @@
 ---
-# Netgear Orbi RBR50 / RBS50 v1 (IPQ4019, Wi-Fi 5), access points only.
-# Both models share one DTS, so board_orbi_rbs50.yml is a symlink to this file.
-# Radios: IPQ4019 2.4 GHz 2x2, IPQ4019 5 GHz 2x2, QCA9984 5 GHz 4x4; ports lan1-3 + wan.
+# Netgear Orbi RBR50 v1 (IPQ4019, Wi-Fi 5), access point only; ports lan1-3 + wan.
+# The radio section is the same as in board_orbi_rbs50.yml: keep the two in sync.
 # v2 units (NAND, `artmtd -r hw_revision` = 02) aren't in OpenWrt stable
-# (upstream PR #22321): never flash a v1 image on one.
+# (tracking: openwrt/openwrt#22321): never flash a v1 image on one.
 
 # No routing role here; kept for the shared capture.yml / qos templates.
 wan_iface: wan
@@ -12,16 +11,16 @@ expected_ram_mib: 512
 
 # Wi-Fi 5: ath10k rejects EHT/HE modes. 80 MHz on both 5 GHz radios.
 wifi_htmodes: { 2g: "HT20", 5g: "VHT80" }
-# Two 5 GHz radios, so pin them apart: DFS 100 for clients, 36 for the other
-# (149+ is 25 mW SRD in Ireland). Radios take these in uci order; a backhaul
-# radio is skipped and uses wifi_backhaul_channel instead.
+# QCA9984 (4x4) is limited to 5470-5875 MHz in the DTS, so it can't do channel 36: it serves
+# clients on DFS 100. The on-SoC IPQ4019 radio (2x2) carries the backhaul on 36, where no radar
+# hit can drop every satellite (149+ is 25 mW SRD in Ireland). Uci order; the backhaul is skipped.
 wifi_channel_plan: { 5g: [100, 36] }
 
-# Backhaul on the 4x4 QCA9984, which enumerates after the two on-SoC radios
-# (second 5 GHz radio, index 1). Check stream counts with `iw phy` if unsure.
-# Non-DFS channel on purpose: a radar hit would drop every satellite at once.
+# Picked by uci `path` (glob): phy numbering of the AHB and PCIe radios isn't fixed. The index is
+# only the fallback for boards without a path.
 wifi_backhaul_band: 5g
-wifi_backhaul_radio_index: 1
+wifi_backhaul_radio_path: "*a800000.wifi"
+wifi_backhaul_radio_index: 0
 wifi_backhaul_channel: 36
 wifi_backhaul_htmode: VHT80
 
