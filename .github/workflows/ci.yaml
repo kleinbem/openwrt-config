@@ -37,8 +37,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install "ansible-lint==25.8.2" "yamllint==1.37.1"
           # group_vars/all.yml resolves secrets via the community.sops lookup;
-          # install it so ansible can parse the playbook cleanly.
-          ansible-galaxy collection install "community.sops:==2.5.0"
+          # install it so ansible can parse the playbook cleanly. From GitHub (2.5.0),
+          # so a Galaxy outage doesn't block every PR.
+          ansible-galaxy collection install \
+            "git+https://github.com/ansible-collections/community.sops.git,ceae3fc96954dd773b6c8046059f7b36b45087fa"
 
       - name: yamllint
         run: yamllint -c .yamllint ansible
