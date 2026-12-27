@@ -26,5 +26,5 @@ To change configuration:
 
 Unattended runs must open `--draft` PRs without auto-merge for changes touching:
 - `ansible/roles/network/`, `ansible/roles/wireguard/`, `ansible/roles/crowdsec/` (router firewall, VLANs, and remote access)
-- `ansible/group_vars/`, `ansible/site.yml`, `ansible/quarantine.yml`
-- `.github/workflows/`
+- `ansible/group_vars/` (plus any host_vars overrides), `ansible/site.yml`, `ansible/quarantine.yml`
+- `.github/workflows/` and `AGENTS.md`
