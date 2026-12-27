@@ -1,1 +1,31 @@
-board_orbi_rbr50.yml
+---
+# Netgear Orbi RBS50 v1 satellite (IPQ4019, Wi-Fi 5), access point only; ports lan1-4, no wan.
+# The radio section is the same as in board_orbi_rbr50.yml: keep the two in sync.
+# v2 units (NAND, no USB port, `artmtd -r hw_revision` = 02) aren't in OpenWrt stable
+# (tracking: openwrt/openwrt#22321): never flash a v1 image on one.
+
+# No routing role here; kept for the shared capture.yml / qos templates.
+wan_iface: wan
+lan_iface: br-lan
+expected_ram_mib: 512
+
+# Wi-Fi 5: ath10k rejects EHT/HE modes. 80 MHz on both 5 GHz radios.
+wifi_htmodes: { 2g: "HT20", 5g: "VHT80" }
+# QCA9984 (4x4) is limited to 5470-5875 MHz in the DTS, so it can't do channel 36: it serves
+# clients on DFS 100. The on-SoC IPQ4019 radio (2x2) carries the backhaul on 36, where no radar
+# hit can drop every satellite (149+ is 25 mW SRD in Ireland). Uci order; the backhaul is skipped.
+wifi_channel_plan: { 5g: [100, 36] }
+
+# Picked by uci `path` (glob): phy numbering of the AHB and PCIe radios isn't fixed. The index is
+# only the fallback for boards without a path.
+wifi_backhaul_band: 5g
+wifi_backhaul_radio_path: "*a800000.wifi"
+wifi_backhaul_radio_index: 0
+wifi_backhaul_channel: 36
+wifi_backhaul_htmode: VHT80
+
+# lan4 is the tagged trunk if the unit is ever wired as a gate or plain AP. A mesh node
+# (mesh_nodes.yml) leaves it out of the bridge, so lan4 is dead there: no loop.
+port_map:
+  trunk: [lan4]
+  untagged: { lan1: infra, lan2: trusted, lan3: cameras }
