@@ -21,3 +21,10 @@ To change configuration:
 1. **Analyze**: Check `ansible/site.yml` and `inventory.ini`.
 2. **Modify**: Edit the playbook or `group_vars`/`host_vars` to add/remove settings — never `inventory.ini` itself (regenerate it from `nix-config/inventory.nix` instead).
 3. **Deploy**: Run `just configure <host>` (or generally `just deploy` for all).
+
+## Protected paths (human review required)
+
+Unattended runs must open `--draft` PRs without auto-merge for changes touching:
+- `ansible/roles/network/`, `ansible/roles/wireguard/`, `ansible/roles/crowdsec/` (router firewall, VLANs, and remote access)
+- `ansible/group_vars/` (plus any host_vars overrides), `ansible/site.yml`, `ansible/quarantine.yml`
+- `.github/workflows/` and `AGENTS.md`
